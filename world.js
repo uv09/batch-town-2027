@@ -1,4 +1,4 @@
-/* Batch Town in 3D: the walkable town. Plain script, no build step; needs THREE r149 (its UMD build) first.
+/* SoAC Niwas in 3D: the walkable town. Plain script, no build step; needs THREE r149 (its UMD build) first.
    app.js calls TownWorld.create(root, hooks) and feeds it the houses from the shared data.
    Homes line both sides of a round avenue around a lawn, a plaza and a lantern tower; each viewer walks their own character
    and sees everyone else's walking, jumping and dancing live, with their name and chat over their head.
@@ -201,7 +201,7 @@ function create(root, hooks) {
     const g = clockC.getContext('2d');
     g.clearRect(0, 0, 1024, 400);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `800 66px ${FT}`; g.fillStyle = '#ff9fb8'; g.fillText('Batch Town', 512, 58);
+    g.font = `800 66px ${FT}`; g.fillStyle = '#ff9fb8'; g.fillText('SoAC Niwas', 512, 58);
     g.save(); g.shadowColor = 'rgba(255,193,77,.85)'; g.shadowBlur = 36;
     g.font = `800 200px ${FT}`; g.fillStyle = INK; g.fillText(main, 512, 214);
     g.restore();
@@ -285,7 +285,7 @@ function create(root, hooks) {
     /* the shapes so far stand in the light: they cast shadows and catch them */
     if (SH) env.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = !(o.geometry.type === 'CircleGeometry' || o.geometry.type === 'RingGeometry' || o.material === M.walk || o.material === M.lampOn); } });
     /* the cosy corners on the lawn: a chill zone with a campfire, the pond, good vibes, the welcome arch (scenery.js) */
-    propFx = SCN.props(T, { town: 'Batch Town', rq: 23.5, lanes: [18, R - OFF - 12], shadows: SH, rm: RM });
+    propFx = SCN.props(T, { town: 'SoAC Niwas', rq: 23.5, lanes: [18, R - OFF - 12], shadows: SH, rm: RM });
     env.add(propFx.group);
     obst.push(...propFx.obst);
     const inZone = (x, z, pad = 0) => propFx.zones.some(q => (q.x - x) ** 2 + (q.z - z) ** 2 < (q.r + pad) ** 2);

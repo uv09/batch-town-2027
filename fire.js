@@ -1,4 +1,4 @@
-/* Batch Town 2027 on the open web: Firebase Auth (Google, or email and password) and the Realtime Database,
+/* SoAC Niwas 2027 on the open web: Firebase Auth (Google, or email and password) and the Realtime Database,
    behind the same small runtime app.js speaks: window.claude.use('db' | 'room' | 'user').
    Everyone signs in with their own account. Each account gets one home, and each name can be claimed only once
    (claims/<name>, enforced by database.rules.json). Letters and postcards live in mail/<recipient>, readable only by them. */
@@ -190,7 +190,7 @@ function doorHTML(mode) {
   if (mode === 'email') return `<form class="doorCard" id="doorF" autocomplete="on">${LANTERN}<h2 id="doorT">Sign in with email</h2><label for="dEm">Email</label><input id="dEm" type="email" autocomplete="username" required><label for="dPw">Password</label><input id="dPw" type="password" autocomplete="current-password" required><p class="msg" id="dMsg" role="status"></p><button class="b" type="submit" id="dGo">Sign in</button><button class="linkb" type="button" data-m="make">New here? Make an account</button><button class="linkb" type="button" data-m="reset">Forgot your password?</button><button class="linkb" type="button" data-m="start">Back</button></form>`;
   if (mode === 'make') return `<form class="doorCard" id="doorF" autocomplete="on">${LANTERN}<h2 id="doorT">Make your account</h2><label for="dNm">Your name</label><input id="dNm" type="text" maxlength="30" autocomplete="name" required><label for="dEm">Email</label><input id="dEm" type="email" autocomplete="username" required><label for="dPw">Password</label><input id="dPw" type="password" autocomplete="new-password" minlength="6" required><p class="note">At least 6 characters. You can sign in on any device with it.</p><p class="msg" id="dMsg" role="status"></p><button class="b" type="submit" id="dGo">Make my account</button><button class="linkb" type="button" data-m="email">I already have one</button><button class="linkb" type="button" data-m="start">Back</button></form>`;
   if (mode === 'reset') return `<form class="doorCard" id="doorF" autocomplete="on">${LANTERN}<h2 id="doorT">Reset your password</h2><p>We’ll email you a link to set a new one.</p><label for="dEm">Email</label><input id="dEm" type="email" autocomplete="username" required><p class="msg" id="dMsg" role="status"></p><button class="b" type="submit" id="dGo">Send the link</button><button class="linkb" type="button" data-m="email">Back</button></form>`;
-  return `<form class="doorCard" id="doorF">${LANTERN}<h2 id="doorT">Batch Town 2027</h2><p>Our batch’s little 3D town for 2027. Sign in to move in, leave letters at your friends’ homes and walk the town together.</p><button class="b gbtn" type="button" id="dG">${GLOGO}<span>Continue with Google</span></button><button class="b ghost" type="button" data-m="email">Use email instead</button>${inApp ? '<p class="note">Opened inside another app? Google sign-in may not work here. Open the link in Chrome or Safari, or use email.</p>' : ''}<p class="msg" id="dMsg" role="status"></p><p class="note">One home per person, and each name can be claimed only once.</p></form>`;
+  return `<form class="doorCard" id="doorF">${LANTERN}<h2 id="doorT">SoAC Niwas 2027</h2><p>Our batch’s little 3D town for 2027. Sign in to move in, leave letters at your friends’ homes and walk the town together.</p><button class="b gbtn" type="button" id="dG">${GLOGO}<span>Continue with Google</span></button><button class="b ghost" type="button" data-m="email">Use email instead</button>${inApp ? '<p class="note">Opened inside another app? Google sign-in may not work here. Open the link in Chrome or Safari, or use email.</p>' : ''}<p class="msg" id="dMsg" role="status"></p><p class="note">One home per person, and each name can be claimed only once.</p></form>`;
 }
 let doorMode = 'start';
 function showDoor(msg, mode = doorMode) {
@@ -275,7 +275,7 @@ async function leave() {
 }
 function showRetry(text) {
   showDoor('');
-  $('#doorF').innerHTML = `${LANTERN}<h2 id="doorT">Batch Town didn’t answer</h2><p>${esc(text)}</p><button class="b" type="button" id="dRe">Try again</button><button class="linkb" type="button" id="dOut">Sign out</button>`;
+  $('#doorF').innerHTML = `${LANTERN}<h2 id="doorT">SoAC Niwas didn’t answer</h2><p>${esc(text)}</p><button class="b" type="button" id="dRe">Try again</button><button class="linkb" type="button" id="dOut">Sign out</button>`;
   $('#dRe').onclick = () => location.reload();
   $('#dOut').onclick = leave;
 }

@@ -1,4 +1,4 @@
-/* Batch Town 2027 — one night palette in every theme */
+/* SoAC Niwas 2027 — one night palette in every theme */
 :root{--night:#071c25;--ink:#fff3e3;--mute:#b3cbcb;--gold:#ffc14d;--rose:#ff5f8f;--paper:#fff7ea;--wood:#7a4a2b;--wood2:#5a341d;--line:rgba(255,243,227,.16);--panel:#0e2d36;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -376,7 +376,7 @@ body.music .toasts{bottom:calc(290px + env(safe-area-inset-bottom,0px))}
 .sgp.off{background:rgba(255,255,255,.08);color:var(--mute);box-shadow:none;cursor:default}
 .songs li.on{background:rgba(126,226,160,.12)}
 .doorCard .msg{color:#ff9fb8;text-align:center}
-/* Batch Town: Google sign-in, the name search, letters next to postcards, reports */
+/* SoAC Niwas: Google sign-in, the name search, letters next to postcards, reports */
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;box-shadow:0 4px 0 #b9b2a6}
 .gbtn svg{width:20px;height:20px;flex:none}
 .hbtn{position:relative}

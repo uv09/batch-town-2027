@@ -1,4 +1,4 @@
-/* Batch Town 2027: a shared New Year town for a whole batch. Plain script, no build step.
+/* SoAC Niwas 2027: a shared New Year town for a whole batch. Plain script, no build step.
    Data: homes/<userId> (each person writes their own home), claims/<name key> (each name belongs to one account),
    lane/meta and lane/roster (host only), chat/<userId> and songs/<userId> (each writes their own, the host can tidy),
    mail/<userId>/m/<id> (letters and postcards, readable only by that person), mod/<userId>/m/<id> (who sent a postcard:
@@ -54,7 +54,7 @@ const FORTUNES = [
   'Say yes to the trip. Pack lighter than you think.',
   'One brave message changes your whole summer.',
   'You will finish something you were sure you would abandon.',
-  'A friend in Batch Town will need your advice soon. Give it kindly.',
+  'A friend in SoAC Niwas will need your advice soon. Give it kindly.',
   'Drink the water. Call home. Book the ticket.',
   'You will laugh until it hurts at least once a month. Non-negotiable.',
   'The December version of you is proud of the one reading this.',
@@ -62,7 +62,7 @@ const FORTUNES = [
   'Something small you start in March is something big by October.',
   'Save the screenshot. You will want proof of how far you came.',
   'A door you knocked on in 2026 opens in 2027.',
-  'Lucky number: however many homes are lit in Batch Town.'
+  'Lucky number: however many homes are lit in SoAC Niwas.'
 ];
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const AVS = [['girl', 'Girl'], ['boy', 'Boy']];
@@ -624,7 +624,7 @@ function tick() {
   } else {
     const day = Math.floor((now - NY) / 86400000) + 1;
     cd.textContent = '2027';
-    lab.textContent = day <= 1 ? 'Happy New Year' : day <= 365 ? `Day ${day} of 2027` : 'See you in Batch Town';
+    lab.textContent = day <= 1 ? 'Happy New Year' : day <= 365 ? `Day ${day} of 2027` : 'See you in SoAC Niwas';
     if (!S.celebrated && day <= 1) celebrate();
   }
   $('#hudCd').innerHTML = `<b>${esc(cd.textContent)}</b><span>${esc(lab.textContent)}</span>`;
@@ -640,7 +640,7 @@ function celebrate() {
   if (S.view !== 'lane') goLane();
   storm(RM ? 6 : 40, 22000);
   const nm = myName();
-  panel(`<div class="cel"><p class="cdl">Batch Town</p><h2 class="y27">2027</h2><p class="celm">Happy New Year${nm ? ', ' + esc(nm) : ''}! Every light in Batch Town is on for you.</p><div class="pf c"><button class="b ghost" type="button" data-x>Watch the fireworks</button><button class="b" type="button" id="celWish">Make a wish</button></div></div>`, 'celp');
+  panel(`<div class="cel"><p class="cdl">SoAC Niwas</p><h2 class="y27">2027</h2><p class="celm">Happy New Year${nm ? ', ' + esc(nm) : ''}! Every light in SoAC Niwas is on for you.</p><div class="pf c"><button class="b ghost" type="button" data-x>Watch the fireworks</button><button class="b" type="button" id="celWish">Make a wish</button></div></div>`, 'celp');
   $('#celWish').onclick = () => { closePanel(); if (myHome()) { goHome(S.me.id); openPin(); } else openCheckin(false); };
   chime();
 }
@@ -693,16 +693,16 @@ function renderGate() {
   $('#cta').textContent = mh ? (d3 ? 'Start exploring' : 'Go to my home') : can ? 'Move in' : 'Look around';
   if (d3) { c2.hidden = !(mh || can); c2.textContent = mh ? 'Go inside my home' : 'Look around first'; }
   else { c2.hidden = !GL; c2.textContent = 'Walk around in 3D'; }
-  $('#gate').textContent = S.noDb ? 'Batch Town can’t reach its server right now. Check your internet and reload the page.' : S.meta.note || 'Our batch’s town for 2027. Move in and name your house, pin your dreams, and leave letters and postcards at your friends’ homes.';
-  $('#tip').textContent = d3 ? 'Walk around, visit friends, and tap the sky for fireworks. Everyone here sees them.' : 'Tap the sky to launch a firework. Everyone in Batch Town sees it.';
+  $('#gate').textContent = S.noDb ? 'SoAC Niwas can’t reach its server right now. Check your internet and reload the page.' : S.meta.note || 'Our batch’s town for 2027. Move in and name your house, pin your dreams, and leave letters and postcards at your friends’ homes.';
+  $('#tip').textContent = d3 ? 'Walk around, visit friends, and tap the sky for fireworks. Everyone here sees them.' : 'Tap the sky to launch a firework. Everyone in SoAC Niwas sees it.';
   const m = movedIn();
   $('#meter').textContent = !S.got.homes ? '' : m.tot ? `${m.inR} of ${m.tot} moved in` : `${m.lit} home${m.lit === 1 ? '' : 's'} lit`;
 }
 function renderHouses() {
   const row = $('#houses');
   if (S.noDb) { row.innerHTML = cardPlot('Your home', 'Opens once you’re signed in'); return; }
-  if (S.dbErr) { row.innerHTML = '<p class="wait">Batch Town can’t be reached right now. Try again in a little while.</p>'; return; }
-  if (!S.got.homes && !Object.keys(S.homes).length) { row.innerHTML = `<p class="wait">${S.slow ? 'Batch Town is taking a while to answer…' : 'Lighting the lanterns…'}</p>`; return; }
+  if (S.dbErr) { row.innerHTML = '<p class="wait">SoAC Niwas can’t be reached right now. Try again in a little while.</p>'; return; }
+  if (!S.got.homes && !Object.keys(S.homes).length) { row.innerHTML = `<p class="wait">${S.slow ? 'SoAC Niwas is taking a while to answer…' : 'Lighting the lanterns…'}</p>`; return; }
   const pres = presenceIndex(), me = S.me.id;
   const items = layout().filter(it => it.id !== me).sort((a, b) => a.spot - b.spot);
   let html = myHome() ? cardHome(me, myHome(), pres) : !S.ro ? cardPlot('Your home?', 'Move in to build it') : '';
@@ -725,14 +725,14 @@ function housesClick(e) {
   const b = e.target.closest('.house');
   if (!b) return;
   if (b.dataset.home) { goHome(b.dataset.home); return; }
-  if (S.noDb) toast('Batch Town can’t reach its server right now. Reload the page and try again.');
+  if (S.noDb) toast('SoAC Niwas can’t reach its server right now. Reload the page and try again.');
   else if (S.ro) toast(`This account can’t move in. Ask ${host()} if that’s a mistake.`);
   else openCheckin(false);
 }
 function scrollHouses(dir) { const r = $('#houses'); r.scrollBy({ left: dir * r.clientWidth * 0.8, behavior: RM ? 'auto' : 'smooth' }); }
 function renderNews() {
   const ev = events().slice(0, 12), el = $('#news');
-  const items = ev.length ? ev.map(e => `<span>${esc(e.t)}</span>`).join('') : `<span>${S.got.homes ? 'A quiet night in Batch Town. Be the first to move in.' : 'Tuning in to Batch Town…'}</span>`;
+  const items = ev.length ? ev.map(e => `<span>${esc(e.t)}</span>`).join('') : `<span>${S.got.homes ? 'A quiet night in SoAC Niwas. Be the first to move in.' : 'Tuning in to SoAC Niwas…'}</span>`;
   const still = RM || ev.length < 2;
   const html = still ? items : items + items.replaceAll('<span>', '<span aria-hidden="true">');
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; el.classList.toggle('still', still); }
@@ -896,7 +896,7 @@ function openFriends() {
   }
   rows.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
   const lit = rows.filter(r => r.rank < 3).length, wait = rows.length - lit;
-  panel(`<h2>Friends in Batch Town</h2><p>${lit} moved in${wait ? `, ${wait} still to come` : ''}.</p><input id="frQ" class="srch" type="search" placeholder="Find a friend or a house" aria-label="Find a friend or a house" autocomplete="off"><ul class="invs fr" id="frL">${rows.map(r => `<li data-n="${esc(norm(r.name + ' ' + r.hn))}"><div class="frw"><span class="face" style="--c:${esc(r.c)}">${esc(initial(r.name))}</span><div class="ivn"><b>${esc(r.name)}</b><span>${esc(r.st)}</span></div></div><div class="iva">${r.it && d3 ? `<button class="b ghost sm" type="button" data-go="${r.it.spot}">Go there</button>` : ''}${r.it ? `<button class="b ghost sm" type="button" data-visit="${esc(r.it.id)}">Visit</button>` : ''}</div></li>`).join('')}</ul><p class="note" id="frNone" hidden>No friend or house by that name yet.</p>`, 'studio');
+  panel(`<h2>Friends in SoAC Niwas</h2><p>${lit} moved in${wait ? `, ${wait} still to come` : ''}.</p><input id="frQ" class="srch" type="search" placeholder="Find a friend or a house" aria-label="Find a friend or a house" autocomplete="off"><ul class="invs fr" id="frL">${rows.map(r => `<li data-n="${esc(norm(r.name + ' ' + r.hn))}"><div class="frw"><span class="face" style="--c:${esc(r.c)}">${esc(initial(r.name))}</span><div class="ivn"><b>${esc(r.name)}</b><span>${esc(r.st)}</span></div></div><div class="iva">${r.it && d3 ? `<button class="b ghost sm" type="button" data-go="${r.it.spot}">Go there</button>` : ''}${r.it ? `<button class="b ghost sm" type="button" data-visit="${esc(r.it.id)}">Visit</button>` : ''}</div></li>`).join('')}</ul><p class="note" id="frNone" hidden>No friend or house by that name yet.</p>`, 'studio');
   const q = $('#frQ');
   q.oninput = () => {
     const n = norm(q.value);
@@ -1018,7 +1018,7 @@ function renderMail(id, h, mine) {
   const el = $('#cards');
   if (!h) { el.innerHTML = ''; return; }
   if (!mine) {
-    el.innerHTML = `<div class="mailbox">${MAILBOX_SVG}<p>What you leave here is private: only ${esc(h.name)} can read it in Batch Town. A letter is signed with your name. A postcard isn’t.</p></div>`;
+    el.innerHTML = `<div class="mailbox">${MAILBOX_SVG}<p>What you leave here is private: only ${esc(h.name)} can read it in SoAC Niwas. A letter is signed with your name. A postcard isn’t.</p></div>`;
     return;
   }
   if (!S.mail.got) { el.innerHTML = '<p class="wallNote">Opening your mailbox…</p>'; return; }
@@ -1028,7 +1028,7 @@ function renderMail(id, h, mine) {
   const nw = m => (m.at > mark ? '<i class="nw">New</i>' : '');
   el.innerHTML = list.length
     ? list.map(m => m.k === 'p'
-      ? `<article class="pc" style="--r:${rot(m.id)}deg">${nw(m)}<div class="stamp">${stampSVG(m.s)}</div><p class="pct">${esc(m.t)}</p><div class="pcf"><p class="from">From someone in Batch Town</p>${btns(m)}</div></article>`
+      ? `<article class="pc" style="--r:${rot(m.id)}deg">${nw(m)}<div class="stamp">${stampSVG(m.s)}</div><p class="pct">${esc(m.t)}</p><div class="pcf"><p class="from">From someone in SoAC Niwas</p>${btns(m)}</div></article>`
       : `<article class="pc lt" style="--r:${rot(m.id)}deg">${nw(m)}<button class="ltb" type="button" data-act="mopen" data-m="${esc(m.id)}"><span class="lth">A letter from ${esc(S.homes[m.f]?.name || m.n)}</span><span class="ltp">${esc(short(m.t, 110))}</span><span class="ltm">${esc(when(m.at))} · Read it</span></button><div class="pcf"><span></span>${btns(m)}</div></article>`).join('')
     : '<p class="wallNote">Nothing here yet. When a friend leaves you a letter or a postcard, it lands here, and only you can read it.</p>';
 }
@@ -1073,8 +1073,8 @@ function save(fn, quiet) {
 }
 function writeErr(e) {
   const c = e && e.code;
-  if (c === 'permission_denied' || c === 'invalid_argument') toast(S.ro ? `This account can’t save here. Ask ${host()} if that’s a mistake.` : 'Batch Town didn’t accept that. Reload the page and try again.');
-  else if (c === 'quota_exceeded') toast('Batch Town is out of space. Ask the host to tidy up.');
+  if (c === 'permission_denied' || c === 'invalid_argument') toast(S.ro ? `This account can’t save here. Ask ${host()} if that’s a mistake.` : 'SoAC Niwas didn’t accept that. Reload the page and try again.');
+  else if (c === 'quota_exceeded') toast('SoAC Niwas is out of space. Ask the host to tidy up.');
   else if (c === 'resource_exhausted') toast('Too many changes at once. Try again in a moment.');
   else toast('That didn’t save. Check your connection and try again.');
 }
@@ -1169,8 +1169,8 @@ function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offs
 
 /* ---------- moving in: everyone is signed in already (fire.js), so this is your name, your character and your house ---------- */
 function openCheckin(edit) {
-  if (S.noDb || !db) { toast('Batch Town can’t reach its server right now. Reload the page and try again.'); return; }
-  if (!S.me.id) { toast('Batch Town can’t tell who you are yet. Give it a second and try again.'); return; }
+  if (S.noDb || !db) { toast('SoAC Niwas can’t reach its server right now. Reload the page and try again.'); return; }
+  if (!S.me.id) { toast('SoAC Niwas can’t tell who you are yet. Give it a second and try again.'); return; }
   if (S.ro) { toast(`This account can’t move in. Ask ${host()} if that’s a mistake.`); return; }
   const h = myHome();
   if (!edit && h) { goHome(S.me.id); return; }
@@ -1231,7 +1231,7 @@ function openLook() {
     if (!AKV(st.lk)) { $('#lkMsg').textContent = 'The wardrobe is still opening. Give it a second.'; return; }
     btn.disabled = true; btn.textContent = 'Saving…';
     try { await save(() => db.multi({ [`homes/${id}/lk`]: st.lk, [`homes/${id}/av`]: st.av, [`homes/${id}/upd`]: Date.now() }), true); }
-    catch { if (btn.isConnected) { btn.disabled = false; btn.textContent = 'Try again'; $('#lkMsg').textContent = 'Couldn’t reach Batch Town. Try again.'; } return; }
+    catch { if (btn.isConnected) { btn.disabled = false; btn.textContent = 'Try again'; $('#lkMsg').textContent = 'Couldn’t reach SoAC Niwas. Try again.'; } return; }
     if (!btn.isConnected) return;
     closePanel(); toast('Looking good! Everyone in town sees your new look.');
   };
@@ -1249,7 +1249,7 @@ function renderCI() {
     const who = fixed ? `<p class="lbl">Your name</p><p><b>${esc(h.name)}</b></p><p class="note">It comes from the batch list. Ask ${esc(host())} if it needs fixing.</p>`
       : ci.ros ? `<label for="ciQ">Find your name</label><input id="ciQ" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Start typing your name" value="${esc(ci.q || '')}"><div id="ciMatch" class="mlist"></div><p class="note">Not on the list? Ask ${esc(host())} to add you.</p>`
         : `<label for="ciName">Your name</label><input id="ciName" type="text" maxlength="30" autocomplete="name" value="${esc(ci.name)}"><div id="ciMatch"></div><p class="note">The name your batch knows you by. Each name can be taken only once.</p>`;
-    body = `<h2>${ci.edit ? 'Your name' : 'Who’s moving in?'}</h2><p>${ci.edit ? 'Change how you show up in Batch Town.' : ci.ros ? 'Find your name on the batch list. Next, you dress up your character and name your house.' : 'Tell everyone who you are. Next, you dress up your character and name your house.'}</p>${who}`;
+    body = `<h2>${ci.edit ? 'Your name' : 'Who’s moving in?'}</h2><p>${ci.edit ? 'Change how you show up in SoAC Niwas.' : ci.ros ? 'Find your name on the batch list. Next, you dress up your character and name your house.' : 'Tell everyone who you are. Next, you dress up your character and name your house.'}</p>${who}`;
   } else if (ci.step === 1) {
     body = `<h2>${ci.edit ? 'Your character' : 'Make your character'}</h2><p>Pick your hair, outfit, glasses, goggles and more. This is who walks around the town as you, and you can change it any time with the Look button.</p><div id="ciStudio"><p class="note">Opening the wardrobe…</p></div>`;
   } else if (ci.step === 2) {
@@ -1260,7 +1260,7 @@ function renderCI() {
     body = `<h2>Pin your first dream</h2><p>One thing you want 2027 to hold. You can pin more once you’re inside.</p><label for="ciDream">Your dream</label><textarea id="ciDream" rows="3" maxlength="140" placeholder="Learn to swim before the monsoon">${esc(ci.dream)}</textarea><p class="lbl">What kind of dream?</p>${chips('dc', ci.dc, CATS)}`;
   }
   const next = ci.step === last ? (ci.edit ? 'Save changes' : 'Move in') : 'Next';
-  const out = WEB && ci.step === 0 ? `<button class="linkb" type="button" id="ciOut">${ci.edit ? 'Sign out of Batch Town' : 'Not you? Sign out'}</button>` : '';
+  const out = WEB && ci.step === 0 ? `<button class="linkb" type="button" id="ciOut">${ci.edit ? 'Sign out of SoAC Niwas' : 'Not you? Sign out'}</button>` : '';
   panel(`${dots}${body}<p class="msg" id="ciMsg" role="status"></p><div class="pf">${ci.step > 0 ? '<button class="b ghost" type="button" id="ciBack">Back</button>' : '<span></span>'}<button class="b" type="button" id="ciNext">${next}</button></div>${out}`, 'ci');
   wireCI();
 }
@@ -1389,7 +1389,7 @@ async function finishCI() {
   keyMoment(name, house);
 }
 function keyMoment(name, house) {
-  panel(`<div class="keyw">${keySVG()}</div><h2>Welcome home, ${esc(name)}</h2><p>${house ? `${esc(house)} has its lights on` : 'Your lights are on'}, and everyone in Batch Town can see it now. Walk over to your friends’ homes to leave them letters and postcards.</p><div class="pf c"><button class="b" type="button" id="kGo">Open the door</button></div>`, 'keyp');
+  panel(`<div class="keyw">${keySVG()}</div><h2>Welcome home, ${esc(name)}</h2><p>${house ? `${esc(house)} has its lights on` : 'Your lights are on'}, and everyone in SoAC Niwas can see it now. Walk over to your friends’ homes to leave them letters and postcards.</p><div class="pf c"><button class="b" type="button" id="kGo">Open the door</button></div>`, 'keyp');
   $('#kGo').onclick = () => { closePanel(); goHome(S.me.id); };
   chime();
   const sp = spotOf(S.me.id);
@@ -1421,14 +1421,14 @@ function openPin() {
 function mailGuard(to) {
   const h = S.homes[to];
   if (!h || to === S.me.id) return null;
-  if (!canMove()) { toast(S.ro ? `This account can’t send mail here. Ask ${host()} if that’s a mistake.` : 'Batch Town can’t reach its server right now.'); return null; }
+  if (!canMove()) { toast(S.ro ? `This account can’t send mail here. Ask ${host()} if that’s a mistake.` : 'SoAC Niwas can’t reach its server right now.'); return null; }
   if (!myHome()) { toast('Move in first, then you can leave letters and postcards.', { act: 'Move in', fn: () => openCheckin(false) }); return null; }
   return h;
 }
 function openLetterTo(to) {
   const h = mailGuard(to);
   if (!h) return;
-  panel(`<h2>A letter for ${esc(h.name)}</h2><p>It’s signed with your name, and only ${esc(h.name)} can read it in Batch Town.</p><label for="lwT">Your letter</label><textarea id="lwT" rows="10" maxlength="${MAIL_MAX}" placeholder="Dear ${esc(h.name.split(' ')[0])},"></textarea><p class="note" id="lwN"></p><p class="msg" id="lwMsg" role="status"></p><div class="pf"><button class="b ghost" type="button" data-x>Cancel</button><button class="b" type="button" id="lwGo">Send the letter</button></div>`);
+  panel(`<h2>A letter for ${esc(h.name)}</h2><p>It’s signed with your name, and only ${esc(h.name)} can read it in SoAC Niwas.</p><label for="lwT">Your letter</label><textarea id="lwT" rows="10" maxlength="${MAIL_MAX}" placeholder="Dear ${esc(h.name.split(' ')[0])},"></textarea><p class="note" id="lwN"></p><p class="msg" id="lwMsg" role="status"></p><div class="pf"><button class="b ghost" type="button" data-x>Cancel</button><button class="b" type="button" id="lwGo">Send the letter</button></div>`);
   const ta = $('#lwT'), cnt = () => { const left = MAIL_MAX - ta.value.length; $('#lwN').textContent = `Signed “${myHome()?.name || ''}”.${left < 300 ? ` ${left} characters left.` : ''}`; };
   ta.oninput = cnt; cnt();
   $('#lwGo').onclick = () => sendMail(to, 'l', '', ta, $('#lwGo'), $('#lwMsg'));
@@ -1437,7 +1437,7 @@ function openCard(to) {
   const h = mailGuard(to);
   if (!h) return;
   let st = STAMPS[hash(to) % STAMPS.length];
-  panel(`<h2>A postcard for ${esc(h.name)}</h2><p>It’s anonymous: ${esc(h.name)} won’t see who sent it, and only they can read it in Batch Town.</p><p class="lbl">Pick a stamp</p><div class="seg stamps">${STAMPS.map(s => `<button type="button" class="stp${s === st ? ' on' : ''}" data-s="${s}" aria-label="${s} stamp" aria-pressed="${s === st}">${stampSVG(s)}</button>`).join('')}</div><label for="pcT">Your message</label><textarea id="pcT" rows="5" maxlength="${CARD_MAX}" placeholder="Proud of you. 2027 is going to be loud."></textarea><p class="note">Keep it kind. If ${esc(h.name)} reports a postcard, ${esc(host())} can see who sent it. Nobody else ever can.</p><p class="msg" id="pcMsg" role="status"></p><div class="pf"><button class="b ghost" type="button" data-x>Cancel</button><button class="b rose" type="button" id="pcGo">Send postcard</button></div>`);
+  panel(`<h2>A postcard for ${esc(h.name)}</h2><p>It’s anonymous: ${esc(h.name)} won’t see who sent it, and only they can read it in SoAC Niwas.</p><p class="lbl">Pick a stamp</p><div class="seg stamps">${STAMPS.map(s => `<button type="button" class="stp${s === st ? ' on' : ''}" data-s="${s}" aria-label="${s} stamp" aria-pressed="${s === st}">${stampSVG(s)}</button>`).join('')}</div><label for="pcT">Your message</label><textarea id="pcT" rows="5" maxlength="${CARD_MAX}" placeholder="Proud of you. 2027 is going to be loud."></textarea><p class="note">Keep it kind. If ${esc(h.name)} reports a postcard, ${esc(host())} can see who sent it. Nobody else ever can.</p><p class="msg" id="pcMsg" role="status"></p><div class="pf"><button class="b ghost" type="button" data-x>Cancel</button><button class="b rose" type="button" id="pcGo">Send postcard</button></div>`);
   const P = $('#panel');
   P.onclick = e => { const s = e.target.closest('[data-s]'); if (!s) return; st = s.dataset.s; for (const x of P.querySelectorAll('[data-s]')) { const on = x === s; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); } };
   $('#pcGo').onclick = () => sendMail(to, 'p', st, $('#pcT'), $('#pcGo'), $('#pcMsg'));
@@ -1542,7 +1542,7 @@ function studioBody(tab) {
   const me = S.me.id;
   if (tab === 'people') {
     const rows = Object.entries(S.homes).sort((a, b) => a[1].name.localeCompare(b[1].name)), blk = Object.entries(S.blocked), n = norm(ST.q);
-    return `<p>${rows.length} home${rows.length === 1 ? '' : 's'} in Batch Town. Under Remove: reset a house name that shouldn’t be on the avenue, remove a home if someone moved in under the wrong name (they can move in again), or block anyone who shouldn’t be here.</p><input id="stQ" class="srch" type="search" placeholder="Find someone or a house" aria-label="Find someone or a house" autocomplete="off" value="${esc(ST.q)}"><ul class="invs" id="stL">${rows.map(([id, h]) => {
+    return `<p>${rows.length} home${rows.length === 1 ? '' : 's'} in SoAC Niwas. Under Remove: reset a house name that shouldn’t be on the avenue, remove a home if someone moved in under the wrong name (they can move in again), or block anyone who shouldn’t be here.</p><input id="stQ" class="srch" type="search" placeholder="Find someone or a house" aria-label="Find someone or a house" autocomplete="off" value="${esc(ST.q)}"><ul class="invs" id="stL">${rows.map(([id, h]) => {
       const pins = Object.keys(h.pins).length, sure = ST.confirm === id;
       const acts = id === me ? `<button class="b ghost sm" type="button" data-visit="${esc(id)}">Visit</button>`
         : sure ? `${h.house ? `<button class="b ghost sm" type="button" data-rnh="${esc(id)}">Reset house name</button>` : ''}<button class="b ghost sm" type="button" data-rmh="${esc(id)}">Remove home</button><button class="b ghost sm" type="button" data-blk="${esc(id)}">Remove and block</button><button class="b ghost sm" type="button" data-nvm="1">Cancel</button>`
@@ -1569,7 +1569,7 @@ function studioBody(tab) {
     }).join('')}</ul>` : '<p class="note">No reports. All quiet.</p>'}`;
   }
   const m = S.meta, here = location.origin + location.pathname;
-  return `<label for="lsHost">Your name (as the host)</label><input id="lsHost" type="text" maxlength="30" value="${esc(m.host || S.me.name.split(' ')[0] || '')}"><label for="lsNote">Welcome note under the countdown</label><textarea id="lsNote" rows="2" maxlength="160" placeholder="Our batch’s town for 2027…">${esc(m.note || '')}</textarea><label for="lsLink">Link to this page</label><input id="lsLink" type="url" inputmode="url" maxlength="300" placeholder="${esc(here)}" value="${esc(m.link || here)}"><p class="note">It goes into the invite message.</p><label for="lsPl">Shared playlist (optional)</label><input id="lsPl" type="url" inputmode="url" maxlength="300" placeholder="https://www.youtube.com/playlist?list=…" value="${esc(m.pl || '')}"><p class="note">A YouTube or Spotify playlist link. It plays inside Batch Town for everyone, from the Music button.</p><p class="msg" id="lsMsg" role="status"></p><button class="b" type="button" id="lsSave">Save settings</button><h3>Inviting your batch</h3><p>One message for the whole batch group. Everyone signs in with Google, or with an email and a password, finds their name and names their own house. One home per person.</p><button class="b ghost" type="button" id="lsCopy">${ST.copied ? 'Copied ✓' : 'Copy the invite message'}</button><button class="linkb" type="button" id="lsOut">Sign out of Batch Town</button>`;
+  return `<label for="lsHost">Your name (as the host)</label><input id="lsHost" type="text" maxlength="30" value="${esc(m.host || S.me.name.split(' ')[0] || '')}"><label for="lsNote">Welcome note under the countdown</label><textarea id="lsNote" rows="2" maxlength="160" placeholder="Our batch’s town for 2027…">${esc(m.note || '')}</textarea><label for="lsLink">Link to this page</label><input id="lsLink" type="url" inputmode="url" maxlength="300" placeholder="${esc(here)}" value="${esc(m.link || here)}"><p class="note">It goes into the invite message.</p><label for="lsPl">Shared playlist (optional)</label><input id="lsPl" type="url" inputmode="url" maxlength="300" placeholder="https://www.youtube.com/playlist?list=…" value="${esc(m.pl || '')}"><p class="note">A YouTube or Spotify playlist link. It plays inside SoAC Niwas for everyone, from the Music button.</p><p class="msg" id="lsMsg" role="status"></p><button class="b" type="button" id="lsSave">Save settings</button><h3>Inviting your batch</h3><p>One message for the whole batch group. Everyone signs in with Google, or with an email and a password, finds their name and names their own house. One home per person.</p><button class="b ghost" type="button" id="lsCopy">${ST.copied ? 'Copied ✓' : 'Copy the invite message'}</button><button class="linkb" type="button" id="lsOut">Sign out of SoAC Niwas</button>`;
 }
 function wireStudio() {
   const q = $('#stQ');
@@ -1656,13 +1656,13 @@ function saveSettings() {
 function inviteText(link) {
   return [
     'Hey everyone!',
-    'I built Batch Town, a little 3D town for our batch’s 2027. Every one of us gets a home on the avenue.',
+    'I built SoAC Niwas, a little 3D town for our batch’s 2027. Every one of us gets a home on the avenue.',
     'Move in and name your house, pin your dreams for the year, and walk over to your friends’ homes to leave them letters and anonymous postcards. Only they can read them.',
     'You’ll see everyone who’s there live, so we can walk around together, wave hi, dance and chat. Look up for the unicorn and the wizards flying over the town.',
     '',
     '1. Open the link below.',
     '2. Sign in with Google, or with your email and a password.',
-    rosterOn() ? '3. Find your name on the list, pick your character and name your house.' : '3. Type your name, pick your character and name your house.',
+    rosterOn() ? '3. Find your name on the list, dress up your character (hair, outfit, glasses, goggles and more) and name your house.' : '3. Type your name, dress up your character (hair, outfit, glasses, goggles and more) and name your house.',
     '',
     'One home per person, so use the same account every time.',
     ...(link ? ['', link] : [])
@@ -1716,7 +1716,7 @@ function renderChat() {
   if (!S.chat.open) return;
   const f = $('#chatF'), can = canMove() && member(), ro = $('#chatRo');
   f.hidden = !can; ro.hidden = can;
-  ro.textContent = S.noDb ? 'Batch Town can’t reach its server right now.' : S.ro ? 'This account can’t chat here.' : !member() ? 'Move in to join the chat.' : 'Getting the chat ready…';
+  ro.textContent = S.noDb ? 'SoAC Niwas can’t reach its server right now.' : S.ro ? 'This account can’t chat here.' : !member() ? 'Move in to join the chat.' : 'Getting the chat ready…';
   const el = $('#chatL'), me = S.me.id, list = chatList();
   let html;
   if (!member() && !S.noDb) html = '<p class="chq">The town chat opens once you’ve moved in.</p>';
@@ -1813,7 +1813,7 @@ function renderSongs() {
 }
 function openMusic() {
   const pl = S.meta.pl, can = canMove() && member();
-  panel(`<h2>Our 2027 playlist</h2><p>Everyone’s songs, playing right here in Batch Town. Keep walking around while they play.</p><div class="mubar"><button class="b" type="button" id="muAll" hidden>${PLAY_SVG}<span>Play all</span></button>${pl ? `<button class="b spb" type="button" id="muPl">${PLAY_SVG}<span>Our shared playlist</span></button>` : ''}</div><div id="muList"></div>${can ? `<h3>Add a song</h3><label for="muT">Song</label><input id="muT" type="text" maxlength="80" placeholder="Golden Hour"><label for="muA">Artist (optional)</label><input id="muA" type="text" maxlength="60" placeholder="JVKE"><label for="muU">YouTube or Spotify link</label><input id="muU" type="url" inputmode="url" maxlength="300" placeholder="https://youtu.be/…"><p class="note">YouTube links play the whole song for everyone. Spotify plays the whole song only for people logged in to Spotify in their browser; everyone else hears 30 seconds. <a id="muFind" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Find the song on YouTube</a>, tap Share, then Copy link.</p><p class="msg" id="muMsg" role="status"></p><button class="b" type="button" id="muGo">Add to the board</button>` : `<p class="note">${S.ro ? 'This account can’t add songs here.' : 'Move in to add your songs.'}</p>`}`);
+  panel(`<h2>Our 2027 playlist</h2><p>Everyone’s songs, playing right here in SoAC Niwas. Keep walking around while they play.</p><div class="mubar"><button class="b" type="button" id="muAll" hidden>${PLAY_SVG}<span>Play all</span></button>${pl ? `<button class="b spb" type="button" id="muPl">${PLAY_SVG}<span>Our shared playlist</span></button>` : ''}</div><div id="muList"></div>${can ? `<h3>Add a song</h3><label for="muT">Song</label><input id="muT" type="text" maxlength="80" placeholder="Golden Hour"><label for="muA">Artist (optional)</label><input id="muA" type="text" maxlength="60" placeholder="JVKE"><label for="muU">YouTube or Spotify link</label><input id="muU" type="url" inputmode="url" maxlength="300" placeholder="https://youtu.be/…"><p class="note">YouTube links play the whole song for everyone. Spotify plays the whole song only for people logged in to Spotify in their browser; everyone else hears 30 seconds. <a id="muFind" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Find the song on YouTube</a>, tap Share, then Copy link.</p><p class="msg" id="muMsg" role="status"></p><button class="b" type="button" id="muGo">Add to the board</button>` : `<p class="note">${S.ro ? 'This account can’t add songs here.' : 'Move in to add your songs.'}</p>`}`);
   renderSongs();
   const P = $('#panel');
   P.onclick = e => {

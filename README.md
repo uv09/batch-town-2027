@@ -1,4 +1,4 @@
-# Batch Town 2027
+# SoAC Niwas 2027
 
 A 3D town for a whole batch. Everyone signs in with Google or with an email and a password, finds their name
 on the batch list and moves in: one home per person, and each name can be taken only once. You pin dreams to a
