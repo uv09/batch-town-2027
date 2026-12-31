@@ -127,6 +127,8 @@ const houseOf = h => (h && h.house) || `${(h && h.name) || 'Friend'}’s home`;
 
 /* ---------- cleaning what comes from the store (it is other people's input) ---------- */
 function cleanFavs(f) { const o = {}; for (const [k] of FAVS) o[k] = clip(f && f[k], 60); return o; }
+/* a character's look, saved as one short code (avatar.js decodes it) */
+const AKV = v => (typeof v === 'string' && /^a[0-9a-z]{15}$/.test(v) ? v : '');
 function cleanHome(d) {
   d = d && typeof d === 'object' ? d : {};
   const pins = {}, cheers = {};
@@ -135,7 +137,7 @@ function cleanHome(d) {
   return {
     name: clip(d.name, 30) || 'Friend', house: clip(d.house, 30), word: clip(d.word, 18), rk: typeof d.rk === 'string' ? d.rk.slice(0, 60) : '',
     wall: pick(d.wall, keys(WALLS), WALLS[0][0]), roof: pick(d.roof, keys(ROOFS), ROOFS[0][0]), door: pick(d.door, keys(DOORS), DOORS[0][0]), rs: pick(d.rs, keys(RS), 'gable'),
-    av: pick(d.av, AVK, ''), favs: cleanFavs(d.favs), spot: Number.isInteger(d.spot) && d.spot >= 0 && d.spot < 400 ? d.spot : -1,
+    av: pick(d.av, AVK, ''), lk: AKV(d.lk), favs: cleanFavs(d.favs), spot: Number.isInteger(d.spot) && d.spot >= 0 && d.spot < 400 ? d.spot : -1,
     pins, cheers, at: +d.at || 0
   };
 }
@@ -471,7 +473,7 @@ function joinRoom() {
 const CROWD = { peers: {}, on: false };
 function mpLook(uid) {
   const h = S.homes[uid], p = S.peers.find(x => x.by === uid);
-  return { name: h?.name || clip(p?.presence?.n, 24) || 'Friend', shirt: h?.wall || '#8fc3ff', scarf: h?.roof || '#ff5f8f', av: h?.av || '' };
+  return { name: h?.name || clip(p?.presence?.n, 24) || 'Friend', shirt: h?.wall || '#8fc3ff', scarf: h?.roof || '#ff5f8f', av: h?.av || '', lk: h?.lk || '' };
 }
 function mpApply(uid) {
   if (!w3()) return;
@@ -758,12 +760,18 @@ const w3 = () => mode3d() && !!W.api;
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error('could not load ' + src)); document.head.append(s); });
 }
+const LOADS = {}, THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js', KV = '?v=27';
+function loadOnce(src) { return LOADS[src] || (LOADS[src] = loadScript(src).catch(e => { delete LOADS[src]; throw e; })); }
+/* the character kit (avatar.js) for the studio, with three.js for its turntable when this screen draws 3D */
+function ensureKit() {
+  return (window.THREE || !GL ? Promise.resolve() : loadOnce(THREE_URL).catch(() => {})).then(() => window.AvatarKit || loadOnce(new URL('avatar.js' + KV, BASE).href));
+}
 function startWorld() {
   if (W.api || W.state === 'loading') return;
   W.state = 'loading';
   $('#lane').classList.add('w3d', 'loading');
-  (window.THREE ? Promise.resolve() : loadScript('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js'))
-    .then(() => (window.TownWorld ? null : loadScript(new URL('world.js', BASE).href)))
+  (window.THREE ? Promise.resolve() : loadOnce(THREE_URL))
+    .then(() => Promise.all([window.AvatarKit || loadOnce(new URL('avatar.js' + KV, BASE).href), window.TownScenery || loadOnce(new URL('scenery.js' + KV, BASE).href), window.TownWorld || loadOnce(new URL('world.js' + KV, BASE).href)]))
     .then(() => {
       if (!window.TownWorld || !TownWorld.supported()) throw new Error('no 3D here');
       W.api = TownWorld.create($('#world'), worldHooks());
@@ -774,7 +782,8 @@ function startWorld() {
       setMode(W.want);
       if (W.api.isPlaying()) onPlaying();
     })
-    .catch(() => {
+    .catch(e => {
+      console.warn('3D town:', e);
       W.state = 'failed';
       $('#lane').classList.remove('w3d', 'loading', 'playing');
       toast('The 3D town couldn’t load here, so this is the simple view.');
@@ -871,7 +880,7 @@ function syncWorld() {
     const sub = mine ? (inside ? `Your home · ${inside} inside` : 'Your home') : inside ? `${h.name} · ${inside} inside` : h.name;
     return { key: 'h:' + it.id, spot: it.spot, home: it.id, name: houseOf(h), owner: h.name, sub, dot: !mine && (online || inside > 0), wall: h.wall, roof: h.roof, door: h.door, rs: h.rs, wrapped: false, mine, open: online || inside > 0 };
   }));
-  W.api.setMe({ name: myName() || 'You', shirt: mh?.wall || '#8fc3ff', scarf: mh?.roof || '#ff5f8f', av: mh?.av || '', spot: me ? spotOf(me) ?? null : null });
+  W.api.setMe({ name: myName() || 'You', shirt: mh?.wall || '#8fc3ff', scarf: mh?.roof || '#ff5f8f', av: mh?.av || '', lk: mh?.lk || '', spot: me ? spotOf(me) ?? null : null });
   for (const uid of Object.keys(CROWD.peers)) mpApply(uid);
 }
 function openFriends() {
@@ -1168,7 +1177,7 @@ function openCheckin(edit) {
   if (!S.ci || S.ci.edit !== !!edit) {
     const g = h ? { name: h.name, rk: h.rk, q: '' } : guessName();
     S.ci = {
-      step: 0, edit: !!edit, name: g.name, rk: g.rk, q: g.q || g.name, av: h?.av || '',
+      step: 0, edit: !!edit, name: g.name, rk: g.rk, q: g.q || g.name, av: h?.av || '', lk: h?.lk || '',
       wall: h?.wall || WALLS[Math.floor(Math.random() * WALLS.length)][0], roof: h?.roof || ROOFS[Math.floor(Math.random() * ROOFS.length)][0],
       door: h?.door || DOORS[0][0], rs: h?.rs || 'gable', house: h?.house || '', word: h?.word || '', favs: { ...(h?.favs || {}) }, dream: '', dc: 'travel'
     };
@@ -1202,8 +1211,33 @@ function avPicker(sel, shirt, scarf, k = 'av') {
   return `<div class="avs" role="group" aria-label="Character">${AVS.map(([v, n]) => `<button type="button" class="avc${sel === v ? ' on' : ''}" data-k="${k}" data-v="${v}" aria-pressed="${sel === v}">${avSVG(v, shirt, scarf)}<span>${n}</span></button>`).join('')}</div>`;
 }
 function chips(k, sel, list) { return `<div class="seg">${list.map(([v, n, c]) => `<button type="button" class="chip${sel === v ? ' on' : ''}"${c ? ` style="--cc:${c}"` : ''} data-k="${k}" data-v="${v}" aria-pressed="${sel === v}">${esc(n)}</button>`).join('')}</div>`; }
+/* the character studio (avatar.js): body, skin, hair, outfit, glasses, goggles, hats and extras, saved as one short code */
+function mountStudio(el, st) {
+  if (!el) return;
+  ensureKit().then(() => {
+    if (!el.isConnected || !window.AvatarKit) return;
+    AvatarKit.studio(el, { code: st.lk, av: st.av, shirt: st.wall, scarf: st.roof, fresh: !st.lk && !st.av, onChange: (code, av) => { st.lk = code; st.av = av; } });
+  }).catch(() => { if (el.isConnected) el.innerHTML = '<p class="note">The wardrobe couldn’t open here. You get a starter look for now; change it later with the Look button.</p>'; });
+}
+/* the Look button: dress up your character any time, and everyone in town sees the change */
+function openLook() {
+  const h = myHome();
+  if (!h) { openCheckin(false); return; }
+  const st = { lk: h.lk, av: h.av, wall: h.wall, roof: h.roof };
+  panel(`<h2>Your look</h2><p>Dress up your character: hair, outfit, glasses, goggles and more. Everyone in town sees the change.</p><div id="lkStudio"><p class="note">Opening the wardrobe…</p></div><p class="msg" id="lkMsg" role="status"></p><div class="pf"><button class="b ghost" type="button" data-x>Cancel</button><button class="b" type="button" id="lkSave">Save my look</button></div>`, 'ci');
+  mountStudio($('#lkStudio'), st);
+  $('#lkSave').onclick = async () => {
+    const btn = $('#lkSave'), id = S.me.id;
+    if (!AKV(st.lk)) { $('#lkMsg').textContent = 'The wardrobe is still opening. Give it a second.'; return; }
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try { await save(() => db.multi({ [`homes/${id}/lk`]: st.lk, [`homes/${id}/av`]: st.av, [`homes/${id}/upd`]: Date.now() }), true); }
+    catch { if (btn.isConnected) { btn.disabled = false; btn.textContent = 'Try again'; $('#lkMsg').textContent = 'Couldn’t reach Batch Town. Try again.'; } return; }
+    if (!btn.isConnected) return;
+    closePanel(); toast('Looking good! Everyone in town sees your new look.');
+  };
+}
 function renderCI() {
-  const ci = S.ci, last = ci.edit ? 2 : 3;
+  const ci = S.ci, last = ci.edit ? 3 : 4;
   ci.step = Math.max(0, Math.min(last, ci.step | 0));
   ci.ros = rosterOn();
   /* the name you typed, or your sign-in name, is exactly one on the list: pick it for you */
@@ -1215,10 +1249,12 @@ function renderCI() {
     const who = fixed ? `<p class="lbl">Your name</p><p><b>${esc(h.name)}</b></p><p class="note">It comes from the batch list. Ask ${esc(host())} if it needs fixing.</p>`
       : ci.ros ? `<label for="ciQ">Find your name</label><input id="ciQ" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Start typing your name" value="${esc(ci.q || '')}"><div id="ciMatch" class="mlist"></div><p class="note">Not on the list? Ask ${esc(host())} to add you.</p>`
         : `<label for="ciName">Your name</label><input id="ciName" type="text" maxlength="30" autocomplete="name" value="${esc(ci.name)}"><div id="ciMatch"></div><p class="note">The name your batch knows you by. Each name can be taken only once.</p>`;
-    body = `<h2>${ci.edit ? 'Your name and character' : 'Who’s moving in?'}</h2><p>${ci.edit ? 'Change how you show up in Batch Town.' : ci.ros ? 'Find your name on the batch list and pick your character. Next, you name your house.' : 'Tell everyone who you are and pick your character. Next, you name your house.'}</p>${who}<p class="lbl">Your character</p><div id="ciAv">${avPicker(ci.av, ci.wall, ci.roof)}</div><p class="note">This is who walks around the 3D town as you.</p>`;
+    body = `<h2>${ci.edit ? 'Your name' : 'Who’s moving in?'}</h2><p>${ci.edit ? 'Change how you show up in Batch Town.' : ci.ros ? 'Find your name on the batch list. Next, you dress up your character and name your house.' : 'Tell everyone who you are. Next, you dress up your character and name your house.'}</p>${who}`;
   } else if (ci.step === 1) {
-    body = `<h2>${ci.edit ? 'Your house' : 'Name and build your house'}</h2><label for="ciHouse">Name your house</label><input id="ciHouse" type="text" maxlength="30" autocomplete="off" placeholder="Like “The Lantern Loft”" value="${esc(ci.house)}"><p class="note">It goes on the sign above your door for the whole batch to see. Call it anything you like.</p><div class="ciGrid"><div class="prev" id="ciPrev">${houseSVG({ ...ci, lit: true })}</div><div>${swatches('wall', 'Walls', WALLS)}<p class="lbl">Roof shape</p>${chips('rs', ci.rs, RS)}${swatches('roof', 'Roof', ROOFS)}${swatches('door', 'Door', DOORS)}</div></div><label for="ciWord">Your word for 2027</label><input id="ciWord" type="text" maxlength="18" placeholder="Bloom" value="${esc(ci.word)}"><p class="note">One word you want the year to feel like. It glows on your wall.</p>`;
+    body = `<h2>${ci.edit ? 'Your character' : 'Make your character'}</h2><p>Pick your hair, outfit, glasses, goggles and more. This is who walks around the town as you, and you can change it any time with the Look button.</p><div id="ciStudio"><p class="note">Opening the wardrobe…</p></div>`;
   } else if (ci.step === 2) {
+    body = `<h2>${ci.edit ? 'Your house' : 'Name and build your house'}</h2><label for="ciHouse">Name your house</label><input id="ciHouse" type="text" maxlength="30" autocomplete="off" placeholder="Like “The Lantern Loft”" value="${esc(ci.house)}"><p class="note">It goes on the sign above your door for the whole batch to see. Call it anything you like.</p><div class="ciGrid"><div class="prev" id="ciPrev">${houseSVG({ ...ci, lit: true })}</div><div>${swatches('wall', 'Walls', WALLS)}<p class="lbl">Roof shape</p>${chips('rs', ci.rs, RS)}${swatches('roof', 'Roof', ROOFS)}${swatches('door', 'Door', DOORS)}</div></div><label for="ciWord">Your word for 2027</label><input id="ciWord" type="text" maxlength="18" placeholder="Bloom" value="${esc(ci.word)}"><p class="note">One word you want the year to feel like. It glows on your wall.</p>`;
+  } else if (ci.step === 3) {
     body = `<h2>Fill your shelves</h2><p>Each answer becomes a little thing on your shelf. Skip any you like.</p>${FAVS.map(([k, label, ph]) => `<label for="ci_${k}">${esc(label)}</label><input id="ci_${k}" type="text" maxlength="60" placeholder="${esc(ph)}" value="${esc(ci.favs[k] || '')}">`).join('')}`;
   } else {
     body = `<h2>Pin your first dream</h2><p>One thing you want 2027 to hold. You can pin more once you’re inside.</p><label for="ciDream">Your dream</label><textarea id="ciDream" rows="3" maxlength="140" placeholder="Learn to swim before the monsoon">${esc(ci.dream)}</textarea><p class="lbl">What kind of dream?</p>${chips('dc', ci.dc, CATS)}`;
@@ -1229,6 +1265,7 @@ function renderCI() {
   wireCI();
 }
 function wireCI() {
+  mountStudio($('#ciStudio'), S.ci);
   const ci = S.ci, P = $('#panel'), nm = $('#ciName'), q = $('#ciQ');
   if (nm) { nm.oninput = () => { ci.name = nm.value; showMatches(); }; nm.onkeydown = e => { if (e.key === 'Enter') nextCI(); }; }
   if (q) {
@@ -1277,7 +1314,7 @@ function showMatches() {
     const more = hits.length > 6;
     hits = hits.slice(0, 6);
     el.innerHTML = hits.length
-      ? hits.map(([k, v]) => { const on = ci.rk === k, t = taken(k); return `<button type="button" class="match${on ? ' on' : ''}${t ? ' off' : ''}" data-rk="${esc(k)}" aria-pressed="${on}"${t ? ' disabled' : ''}><b>${esc(v)}</b><span>${t ? 'Already moved in' : on ? 'That’s you. Now pick your character.' : 'Tap if this is you'}</span></button>`; }).join('') + (more ? '<p class="note">Keep typing to narrow it down.</p>' : '')
+      ? hits.map(([k, v]) => { const on = ci.rk === k, t = taken(k); return `<button type="button" class="match${on ? ' on' : ''}${t ? ' off' : ''}" data-rk="${esc(k)}" aria-pressed="${on}"${t ? ' disabled' : ''}><b>${esc(v)}</b><span>${t ? 'Already moved in' : on ? 'That’s you. Tap Next.' : 'Tap if this is you'}</span></button>`; }).join('') + (more ? '<p class="note">Keep typing to narrow it down.</p>' : '')
       : n ? `<p class="note">Nobody called “${esc(clip(ci.q, 30))}” on the batch list. Try your first name, or ask ${esc(host())} to add you.</p>` : '';
   } else {
     const k = nkey(ci.name);
@@ -1287,7 +1324,7 @@ function showMatches() {
   if (ap && ap.dataset.sig !== sig) { ap.dataset.sig = sig; ap.innerHTML = avPicker(ci.av, ci.wall, ci.roof); }
 }
 function nextCI() {
-  const ci = S.ci, last = ci.edit ? 2 : 3, msg = $('#ciMsg'), btn = $('#ciNext');
+  const ci = S.ci, last = ci.edit ? 3 : 4, msg = $('#ciMsg'), btn = $('#ciNext');
   if (btn.disabled) return;
   if (ci.step === 0) {
     const me = S.me.id, taken = k => !!S.claims[k] && S.claims[k] !== me;
@@ -1301,9 +1338,8 @@ function nextCI() {
       if (!nkey(ci.name)) { msg.textContent = 'Use letters or numbers in your name.'; shake($('#ciName')); return; }
       if (taken(nkey(ci.name))) { msg.textContent = 'Someone already moved in with that name. Add your surname or an initial.'; shake($('#ciName')); return; }
     }
-    if (!AVK.includes(ci.av)) { msg.textContent = 'Pick your character to continue.'; shake($('#ciAv')); return; }
   }
-  if (ci.step === 1) {
+  if (ci.step === 2) {
     ci.house = clip(ci.house, 30);
     if (!ci.house) { msg.textContent = 'Give your house a name to continue.'; shake($('#ciHouse')); $('#ciHouse')?.focus(); return; }
   }
@@ -1321,13 +1357,13 @@ async function finishCI() {
   if (!name || !rk) { back('Pick your name first.'); return; }
   if (S.claims[rk] && S.claims[rk] !== id) { back('Someone just moved in with that name. Pick another.'); return; }
   const house = clip(ci.house, 30);
-  if (!house) { ci.step = 1; renderCI(); $('#ciMsg').textContent = 'Give your house a name first.'; return; }
+  if (!house) { ci.step = 2; renderCI(); $('#ciMsg').textContent = 'Give your house a name first.'; return; }
   btn.disabled = true; btn.textContent = 'Saving…';
   const favs = Object.fromEntries(Object.entries(cleanFavs(ci.favs)).filter(([, v]) => v));
   const look = {
     name, rk, house, word: clip(ci.word, 18),
     wall: pick(ci.wall, keys(WALLS), WALLS[0][0]), roof: pick(ci.roof, keys(ROOFS), ROOFS[0][0]), door: pick(ci.door, keys(DOORS), DOORS[0][0]), rs: pick(ci.rs, keys(RS), 'gable'),
-    av: pick(ci.av, AVK, ''), upd: Date.now()
+    av: pick(ci.av, AVK, ''), ...(AKV(ci.lk) ? { lk: ci.lk } : {}), upd: Date.now()
   };
   const ups = {};
   for (const [k, v] of Object.entries(S.claims)) if (v === id && k !== rk) ups['claims/' + k] = null;
@@ -1936,6 +1972,7 @@ function bindUI() {
   $('#cta2').onclick = cta2Click;
   $('#hFriends').onclick = openFriends;
   $('#hHome').onclick = hudHome;
+  const hl = $('#hLook'); if (hl) hl.onclick = openLook;
   $('#hFire').onclick = () => { if (w3()) W.api.fireFront(); };
   $('#h2d').onclick = () => setMode(false);
   $('#hJump').onclick = () => { if (w3()) W.api.jump(); };

@@ -54,6 +54,9 @@
         "av": {
           ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 8"
         },
+        "lk": {
+          ".validate": "newData.isString() && newData.val().length === 16 && newData.val().matches(/^a[0-9a-z]+$/)"
+        },
         "spot": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 400"
         },
